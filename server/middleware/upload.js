@@ -1,5 +1,7 @@
 ﻿const multer = require('multer');
 const path = require('path');
+const fileFilter = require('./fileFilter');
+const { MAX_FILE_SIZE } = require('../constants/mimeType');
 
 // Store files locally on disk
 const storage = multer.diskStorage({
@@ -12,6 +14,10 @@ const storage = multer.diskStorage({
     cb(null, unique + path.extname(file.originalname));
   },
 });
-const upload = multer({ storage });
+
+// filter the file and limit the file size to 10 mb only
+const upload = multer({ storage, fileFilter, limits: {
+  fileSize: MAX_FILE_SIZE
+}, });
 
 module.exports = upload;

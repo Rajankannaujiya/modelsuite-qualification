@@ -1,5 +1,6 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import Avatar from '../shared/Avatar';
 
 /* ── Clean SVG line-art icons (no emojis, no AI icons) ── */
 const IconDashboard = () => (
@@ -51,6 +52,7 @@ const Sidebar = () => {
   const navigate  = useNavigate();
   const location  = useLocation();
 
+
   return (
     <aside className="fixed inset-y-0 left-0 w-[240px] flex flex-col z-50"
       style={{ background: '#0D0D0D' }}>
@@ -86,10 +88,10 @@ const Sidebar = () => {
       <div className="px-3 pb-5">
         <div className="sidebar-divider mb-4" />
         <div className="flex items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full avatar-admin flex items-center justify-center text-[12px] font-bold text-white shrink-0">
-              {user?.name?.[0]?.toUpperCase() ?? 'A'}
-            </div>
+          <div className="flex items-center gap-2.5 min-w-0 pt-3">
+            
+              <Avatar name={user.name || 'U'} src={user.profilePhoto} size={30} className="text-[12px] font-bold text-white shrink-0 w-8 h-8 rounded-full flex items-center justify-center avatar-admin"/>
+            
             <div className="min-w-0">
               <p className="text-[13px] font-semibold truncate max-w-[110px]"
                 style={{ color: '#E5E2E1', fontFamily: 'Inter, sans-serif' }}>

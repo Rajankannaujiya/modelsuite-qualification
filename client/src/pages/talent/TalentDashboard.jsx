@@ -18,8 +18,9 @@ const TalentDashboard = () => {
     catch { setError('Failed to load available tasks'); }
   };
 
+
   const loadMyTasks = async () => {
-    try { const { data } = await fetchMyTasks(); setMyTasks(data); }
+    try { const { data } = await fetchMyTasks(user._id); setMyTasks(data); }
     catch { setError('Failed to load your tasks'); }
   };
 

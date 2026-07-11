@@ -1,14 +1,16 @@
 ﻿import { useState } from 'react';
 import { createTask, fetchTalents } from '../../api/tasks';
+import Loader from '../shared/Loader';
 
 const STATUS_OPTIONS = ['Open', 'Claimed', 'Submitted', 'Approved', 'Rejected'];
 
-const inputCls  = 'w-full bg-bg-input border border-border rounded-lg px-3.5 py-2.5 text-sm text-text-primary outline-none placeholder:text-[#4e4a6e] focus:border-primary focus:ring-[3px] focus:ring-primary/15 transition-all font-sans resize-y';
-const labelCls  = 'text-[11px] font-semibold uppercase tracking-[0.5px] text-text-muted';
+const inputCls = 'w-full bg-bg-input border border-border rounded-lg px-3.5 py-2.5 text-sm text-text-primary outline-none placeholder:text-[#4e4a6e] focus:border-primary focus:ring-[3px] focus:ring-primary/15 transition-all font-sans resize-y';
+const labelCls = 'text-[11px] font-semibold uppercase tracking-[0.5px] text-text-muted';
 
 const CreateTaskModal = ({ onClose, onCreated }) => {
   const [form, setForm] = useState({ title: '', description: '', status: 'Open', assignedTo: '', dueDate: '' });
   const [talents, setTalents] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
   const [loadingTalents, setLoadingTalents] = useState(false);
   useState(() => {
     setLoadingTalents(true);
@@ -23,11 +25,14 @@ const CreateTaskModal = ({ onClose, onCreated }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      setSubmitting(true);
       const { data } = await createTask({ ...form, assignedTo: form.assignedTo || undefined });
       onCreated(data);
       onClose();
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to create task');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -48,7 +53,7 @@ const CreateTaskModal = ({ onClose, onCreated }) => {
         <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-[18px]">
           <div className="flex flex-col gap-1.5">
             <label className={labelCls}>Title</label>
-            
+
             <input name="title" value={form.title} onChange={handleChange}
               placeholder="e.g. Design landing page mockup" className={inputCls} />
           </div>
@@ -69,7 +74,7 @@ const CreateTaskModal = ({ onClose, onCreated }) => {
             </div>
             <div className="flex flex-col gap-1.5">
               <label className={labelCls}>Due Date</label>
-              
+
               <input type="date" name="dueDate" value={form.dueDate} onChange={handleChange} className={inputCls} />
             </div>
           </div>
@@ -80,7 +85,7 @@ const CreateTaskModal = ({ onClose, onCreated }) => {
               className={`${inputCls} custom-select cursor-pointer`}>
               <option value="">— Unassigned —</option>
               {loadingTalents
-                ? <option disabled>Loading...</option>
+                ? <option disabled><Loader /></option>
                 : talents.map((t) => <option key={t._id} value={t._id}>{t.name} ({t.email})</option>)}
             </select>
           </div>
@@ -90,9 +95,10 @@ const CreateTaskModal = ({ onClose, onCreated }) => {
               className="px-5 py-2.5 bg-bg-input text-text-muted border border-border rounded-lg text-sm font-medium cursor-pointer hover:bg-bg-hover hover:text-text-primary transition-all font-sans">
               Cancel
             </button>
-            <button type="submit"
-              className="px-5 py-2.5 rounded-lg text-sm font-semibold text-white cursor-pointer btn-gradient border-none font-sans">
-              Create Task
+            <button type="submit" disabled={submitting}
+              className={`px-5 py-2.5 rounded-lg text-sm font-semibold text-white cursor-pointer btn-gradient border-none font-sans disabled:opacity-60 disabled:cursor-not-allowed ${submitting ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer btn-gradient'}`}>
+              {submitting && <Loader size={16} />}
+              {submitting ? 'Creating...' : 'Create Task'}
             </button>
           </div>
         </form>

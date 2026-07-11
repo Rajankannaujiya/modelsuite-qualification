@@ -23,6 +23,7 @@ const seedData = async () => {
     email: 'admin@taskpipeline.com',
     password: await bcrypt.hash('admin123', salt),
     role: 'Admin',
+    profilePhoto: 'https://cdn.vectorstock.com/i/500p/20/44/laughing-boy-avatar-funny-kid-profile-picture-vector-41562044.jpg'
   });
 
   const talent1 = await User.create({
@@ -30,6 +31,7 @@ const seedData = async () => {
     email: 'alice@taskpipeline.com',
     password: await bcrypt.hash('talent123', salt),
     role: 'Talent',
+    profilePhoto: 'https://cdn.vectorstock.com/i/500p/20/44/laughing-boy-avatar-funny-kid-profile-picture-vector-41562044.jpg'
   });
 
   const talent2 = await User.create({
@@ -37,6 +39,7 @@ const seedData = async () => {
     email: 'bob@taskpipeline.com',
     password: await bcrypt.hash('talent123', salt),
     role: 'Talent',
+    profilePhoto: 'https://cdn.vectorstock.com/i/500p/20/44/laughing-boy-avatar-funny-kid-profile-picture-vector-41562044.jpg'
   });
 
   console.log('✅ Users seeded:', admin.email, talent1.email, talent2.email);

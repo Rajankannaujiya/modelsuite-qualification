@@ -83,26 +83,49 @@ const getAllSubmissions = async (req, res) => {
 const reviewSubmission = async (req, res) => {
   const { reviewStatus } = req.body;
 
+  const VALID_STATUSES = ["Approved", "Rejected"];
+
   try {
-    // — any string is accepted and stored
-    const submission = await Submission.findByIdAndUpdate(
-      req.params.id,
-      { reviewStatus },
-      { new: true }
-    )
-      .populate('taskId', 'title status')
-      .populate('talentId', 'name email');
+    // Validate ObjectId we can valid in every controller function that either we can getting the valid objectId or not
+    // if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    //   return res.status(400).json({
+    //     message: "Invalid submission ID",
+    //   });
+    // }
+
+    // Validate review status
+    if (!VALID_STATUSES.includes(reviewStatus)) {
+      return res.status(400).json({
+        message: "Invalid review status",
+      });
+    }
+
+    const submission = await Submission.findById(req.params.id);
 
     if (!submission) {
-      return res.status(404).json({ message: 'Submission not found' });
+      return res.status(404).json({
+        message: "Submission not found",
+      });
     }
-    // — task stays 'Submitted' even after the submission is Approved/Rejected
-    // Proper flow: also update Task.status to 'Approved'/'Rejected'
 
-    res.json(submission);
+    // Update submission
+    submission.reviewStatus = reviewStatus;
+    await submission.save();
+
+    // Update corresponding task
+    await Task.findByIdAndUpdate(submission.taskId, {
+      status: reviewStatus,
+    });
+
+    const updatedSubmission = await Submission.findById(submission._id)
+      .populate("taskId", "title status")
+      .populate("talentId", "name email profilePhoto");
+
+    res.status(200).json(updatedSubmission);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
-
 module.exports = { submitTask, getSubmission, getAllSubmissions, reviewSubmission };

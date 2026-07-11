@@ -8,24 +8,32 @@ import { fetchAllTasks } from '../../api/tasks';
 /* ── Search icon ── */
 const IconSearch = () => (
   <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="8.5" cy="8.5" r="5.5"/>
-    <path d="M17 17l-4-4"/>
+    <circle cx="8.5" cy="8.5" r="5.5" />
+    <path d="M17 17l-4-4" />
   </svg>
 );
 
 /* ── Plus icon ── */
 const IconPlus = () => (
   <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <path d="M10 4v12M4 10h12"/>
+    <path d="M10 4v12M4 10h12" />
   </svg>
 );
 
+
 const AdminDashboard = () => {
-  const [tasks, setTasks]           = useState([]);
+  const [tasks, setTasks] = useState([]);
   const [showCreate, setShowCreate] = useState(false);
-  const [editTask, setEditTask]     = useState(null);
-  const [search, setSearch]         = useState('');
+  const [editTask, setEditTask] = useState(null);
+  const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+
+  // for shorting, implementing the sorting in the client side as we already have all the tasks available frontend 
+
+
+  const [sortBy, setSortBy] = useState('createdAt');
+  const [sortOrder, setSortOrder] = useState('desc');
+
 
   const loadTasks = async () => {
     try {
@@ -36,21 +44,31 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleSort = (field) => {
+
+    if (sortBy === field) {
+      setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortBy(field);
+      setSortOrder('asc');
+    }
+  };
+
   // eslint-disable-next-line
   useEffect(() => { loadTasks(); }, []);
 
   const stats = {
-    total:     tasks.length,
-    open:      tasks.filter((t) => t.status === 'Open').length,
+    total: tasks.length,
+    open: tasks.filter((t) => t.status === 'Open').length,
     submitted: tasks.filter((t) => t.status === 'Submitted').length,
-    approved:  tasks.filter((t) => t.status === 'Approved').length,
+    approved: tasks.filter((t) => t.status === 'Approved').length,
   };
 
   const statCards = [
-    { label: 'Total Tasks', value: stats.total,     colorClass: 'stat-card-default', valueColor: '#E5E2E1' },
-    { label: 'Open',        value: stats.open,      colorClass: 'stat-card-blue',    valueColor: '#60A5FA' },
-    { label: 'Submitted',   value: stats.submitted, colorClass: 'stat-card-info',    valueColor: '#60A5FA' },
-    { label: 'Approved',    value: stats.approved,  colorClass: 'stat-card-green',   valueColor: '#34D399' },
+    { label: 'Total Tasks', value: stats.total, colorClass: 'stat-card-default', valueColor: '#E5E2E1' },
+    { label: 'Open', value: stats.open, colorClass: 'stat-card-blue', valueColor: '#60A5FA' },
+    { label: 'Submitted', value: stats.submitted, colorClass: 'stat-card-info', valueColor: '#60A5FA' },
+    { label: 'Approved', value: stats.approved, colorClass: 'stat-card-green', valueColor: '#34D399' },
   ];
 
   /* Filter tasks */
@@ -60,6 +78,51 @@ const AdminDashboard = () => {
       t.assignedTo?.name?.toLowerCase().includes(search.toLowerCase());
     const matchStatus = statusFilter === 'All' || t.status === statusFilter;
     return matchSearch && matchStatus;
+  });
+
+  const sortedTasks = [...filteredTasks].sort((a, b) => {
+    let aValue;
+    let bValue;
+    const statusOrder = {
+      Open: 1,
+      Claimed: 2,
+      Submitted: 3,
+      Approved: 4,
+      Rejected: 5,
+    };
+
+    switch (sortBy) {
+      case 'assignedTo':
+        aValue = (a.assignedTo?.name || '').toLowerCase();
+        bValue = (b.assignedTo?.name || '').toLowerCase();
+        break;
+
+      case 'status':
+
+        aValue = statusOrder[a.status] || 0;
+        bValue = statusOrder[b.status] || 0;
+        break;
+
+      
+      case 'dueDate':
+      case 'createdAt':
+        aValue = new Date(a[sortBy]).getTime();
+        bValue = new Date(b[sortBy]).getTime();
+        break;
+
+      default:
+        aValue = a[sortBy];
+        bValue = b[sortBy];
+
+        if (typeof aValue === 'string') {
+          aValue = aValue.toLowerCase();
+          bValue = bValue.toLowerCase();
+        }
+    }
+
+    if (aValue < bValue) return sortOrder === 'asc' ? -1 : 1;
+    if (aValue > bValue) return sortOrder === 'asc' ? 1 : -1;
+    return 0;
   });
 
   return (
@@ -156,7 +219,7 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <TasksTable tasks={filteredTasks} onEdit={setEditTask} onRefresh={loadTasks} />
+          <TasksTable tasks={sortedTasks} sortBy={sortBy} sortOrder={sortOrder} handleSort={handleSort} onEdit={setEditTask} onRefresh={loadTasks} />
         </div>
       </main>
 
