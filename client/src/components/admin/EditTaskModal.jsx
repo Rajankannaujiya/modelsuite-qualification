@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { updateTask, fetchTalents } from '../../api/tasks';
 import Loader from '../shared/Loader';
 
@@ -17,7 +17,7 @@ const EditTaskModal = ({ task, onClose, onUpdated }) => {
   const [talents, setTalents] = useState([]);
   const [submitting, setSubmitting] = useState(false);
 
-  useState(() => {
+  useEffect(() => {
     fetchTalents().then(({ data }) => setTalents(data)).catch(() => {});
   }, []);
 
