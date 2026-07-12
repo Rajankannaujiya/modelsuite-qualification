@@ -27,6 +27,7 @@ const AdminDashboard = () => {
   const [editTask, setEditTask] = useState(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [taskLoading, setTaskLoading] = useState(false);
 
   // for shorting, implementing the sorting in the client side as we already have all the tasks available frontend 
 
@@ -37,10 +38,14 @@ const AdminDashboard = () => {
 
   const loadTasks = async () => {
     try {
+      setTaskLoading(true);
       const { data } = await fetchAllTasks();
       setTasks(data);
     } catch {
       alert('Failed to load tasks');
+    }
+    finally{
+      setTaskLoading(false);
     }
   };
 
@@ -219,7 +224,7 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <TasksTable tasks={sortedTasks} sortBy={sortBy} sortOrder={sortOrder} handleSort={handleSort} onEdit={setEditTask} onRefresh={loadTasks} />
+          <TasksTable tasks={sortedTasks} sortBy={sortBy} sortOrder={sortOrder} handleSort={handleSort} onEdit={setEditTask} onRefresh={loadTasks} loading={taskLoading}/>
         </div>
       </main>
 

@@ -1,5 +1,6 @@
 import { deleteTask } from '../../api/tasks';
 import Avatar from '../shared/Avatar';
+import Loader from '../shared/Loader';
 
 /* ── SVG Action Icons ── */
 const IconEdit = () => (
@@ -42,7 +43,7 @@ const STATUS_CLASS = {
   Rejected: 'status-badge-Rejected',
 };
 
-const TasksTable = ({ tasks, sortBy, sortOrder, handleSort, onEdit, onRefresh }) => {
+const TasksTable = ({ tasks, sortBy, sortOrder, handleSort, onEdit, onRefresh, loading }) => {
 
   // for shorting the implementing the sorting in the client side as we already have all the tasks available here 
 
@@ -55,6 +56,12 @@ const TasksTable = ({ tasks, sortBy, sortOrder, handleSort, onEdit, onRefresh })
       alert('Failed to delete task');
     }
   };
+
+  if(loading){
+    return <div className='flex items-center justify-center'>
+      <Loader size={25}/>
+    </div>
+  }
 
   if (tasks.length === 0) {
     return (

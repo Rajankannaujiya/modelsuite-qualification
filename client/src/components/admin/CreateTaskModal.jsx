@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react';
 import { createTask, fetchTalents } from '../../api/tasks';
 import Loader from '../shared/Loader';
+import { useEffect } from 'react';
 
 const STATUS_OPTIONS = ['Open', 'Claimed', 'Submitted', 'Approved', 'Rejected'];
 
@@ -12,13 +13,22 @@ const CreateTaskModal = ({ onClose, onCreated }) => {
   const [talents, setTalents] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [loadingTalents, setLoadingTalents] = useState(false);
-  useState(() => {
+
+useEffect(() => {
+  const loadTalents = async () => {
     setLoadingTalents(true);
-    fetchTalents()
-      .then(({ data }) => setTalents(data))
-      .catch(() => alert('Failed to load talents'))
-      .finally(() => setLoadingTalents(false));
-  }, []);
+    try {
+      const { data } = await fetchTalents();
+      setTalents(data);
+    } catch (err) {
+      alert('Failed to load talents', err.message);
+    } finally {
+      setLoadingTalents(false);
+    }
+  };
+
+  loadTalents();
+}, []);
 
   const handleChange = (e) => setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
 
@@ -85,7 +95,7 @@ const CreateTaskModal = ({ onClose, onCreated }) => {
               className={`${inputCls} custom-select cursor-pointer`}>
               <option value="">— Unassigned —</option>
               {loadingTalents
-                ? <option disabled><Loader /></option>
+                ? <option disabled>loading...</option>
                 : talents.map((t) => <option key={t._id} value={t._id}>{t.name} ({t.email})</option>)}
             </select>
           </div>
@@ -96,8 +106,8 @@ const CreateTaskModal = ({ onClose, onCreated }) => {
               Cancel
             </button>
             <button type="submit" disabled={submitting}
-              className={`px-5 py-2.5 rounded-lg text-sm font-semibold text-white cursor-pointer btn-gradient border-none font-sans disabled:opacity-60 disabled:cursor-not-allowed ${submitting ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer btn-gradient'}`}>
-              {submitting && <Loader size={16} />}
+            className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white btn-gradient border-none disabled:opacity-60 disabled:cursor-not-allowed">              
+            {submitting && <Loader size={16} />}
               {submitting ? 'Creating...' : 'Create Task'}
             </button>
           </div>

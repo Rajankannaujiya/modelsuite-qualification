@@ -22,7 +22,7 @@ const getAvailableTasks = async (req, res) => {
 const getMyTasks = async (req, res) => {
   try {
     const tasks = await Task.find({
-      assignedTo: req.user._id,
+      assignedTo: req.params.id,
     })
       .populate("createdBy", "name")
       .populate("assignedTo", "name email")
